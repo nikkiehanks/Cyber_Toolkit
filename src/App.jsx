@@ -20,7 +20,13 @@ function App() {
     { name: "Ping", command: "ping -c 4" },
     { name: "Whois", command: "whois" },
     { name: "Dig", command: "dig" },
-    { name: "Nmap Basic", command: "nmap" },
+    { name: "Nmap Basic", command: "nmap -F" },
+    { name: "Nmap Service Scan", command: "nmap -sV" },
+    { name: "Nmap Script Scan", command: "nmap -sC" },
+    { name: "Nmap Deep Scan", command: "nmap -A -T4" },
+    { name: "Nmap Web Server Script Scan", command:  "sudo nmap -p- -A --script=all -T4" },
+    { name: "Nmap Vulnerability Scan", command "sudo nmap -p- -sV -O --script=default,vuln,discovery" },
+    { name: "Nmap Full Port Scan", command "sudo nmap -p-" },
     { name: "Shodan", command: "shodan" },
     { name: "John", command: "john" },
     { name: "Hydra", command: "hydra" },
@@ -29,8 +35,8 @@ function App() {
   return (
     <div className="app">
       <header className="header">
-        <h1>CTF Automation Toolkit</h1>
-        <p>Recon, OSINT, and CTF workflow automation from Kali Linux.</p>
+        <h1>Cyber Security Toolkit</h1>
+        <p>Recon, OSINT, and workflow automation from Kali Linux.</p>
       </header>
 
       <section className="target-card">
@@ -67,6 +73,13 @@ function App() {
       <section className="output-card">
         <div className="output-header">
           <h2>Output</h2>
+	 
+	  {isRunning && (
+	    <button onClick={() => window.api.stopCommand()}>
+	     Stop
+	    </button>
+	  )}
+
           <button onClick={() => navigator.clipboard.writeText(output)}>
             Copy
           </button>

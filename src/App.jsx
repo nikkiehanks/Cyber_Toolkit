@@ -1,9 +1,20 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 
 function App() {
   const [target, setTarget] = useState("");
   const [output, setOutput] = useState("Command output will appear here...");
+  const [isRunning, setIsRunning] = useState(false);
+
+  useEffect(() => {
+    window.api.onOutput((data) => {
+      setOutput((prev) => prev + data);
+    });
+
+    window.api.onComplete(() => {
+      setIsRunning(false);
+    });
+  }, {});
 
   const tools = [
     { name: "Ping", command: "ping -c 4" },
@@ -35,21 +46,17 @@ function App() {
         {tools.map((tool) => (
           <button
             key={tool.name}
-            onClick={async () => {
+            onClick={() => {
 	      if (!target) {
 		setOutput("Please enter a target first.");
 		return;
 	      }
 	      
 	      const cmd = `${tool.command} ${target}`;
-	      setOutput("Running...");
+	      setOutput("");
+	      setIsRunning(true);
 
-	      try {
-		const result = await window.api.runCommand(cmd);
-		setOutput(result);
-	      } catch (err) {
-		setOutput("Error running command.");
-	      }
+	      window.api.runCommand(cmd);
 	    }}
           >
             {tool.name}

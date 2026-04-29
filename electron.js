@@ -1,5 +1,5 @@
 import { app, BrowserWindow, ipcMain } from 'electron';
-import { exec } from 'child_process';
+import { spawn } from 'child_process';
 
 app.disableHardwareAcceleration();
 
@@ -20,16 +20,31 @@ function createWindow() {
 app.whenReady().then(createWindow);
 
 // 🔥 This listens for commands from React
-ipcMain.handle('run-command', async (event, command) => {
-  return new Promise((resolve) => {
-    exec(command, (error, stdout, stderr) => {
-      if (error) {
-        resolve(`ERROR:\n${error.message}`);
-      } else if (stderr) {
-        resolve(`STDERR:\n${stderr}`);
-      } else {
-        resolve(stdout);
-      }
-    });
+let currentProcess = null;
+
+ipcMain.on('run-command', (event, command) => {
+  const [cmd, ...args] = command.split(' ');
+
+  currentProcess = spawn(cmd, args);
+
+  currentProcess.stdout.on('data', (data) => {
+    event.sender.send('command-output', data.toString());
   });
+
+  currentProcess.stderr.on('data', (data) => {
+    event.sender.send('command-output', data.toString());
+  });
+
+  currentProcess.on('close', () => {
+    event.sender.send('command-complete');
+    currentProcess = null;
+  });
+});
+
+// 🔴 Cancel button support
+ipcMain.on('stop-command', () => {
+  if (currentProcess) {
+    currentProcess.kill();
+    currentProcess = null;
+  }
 });

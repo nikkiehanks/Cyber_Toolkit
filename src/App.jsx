@@ -6,6 +6,8 @@ function App() {
   const [target, setTarget] = useState("");
   const [output, setOutput] = useState("Command output will appear here...");
   const [isRunning, setIsRunning] = useState(false);
+  const [johnHashFile, setJohnHashFile] = useState("");
+  const [johnWordlist, setJohnWordlist] = useState("/usr/share/wordlists/rockyou.txt");
 
   useEffect(() => {
     window.api.onOutput((data) => {
@@ -216,6 +218,84 @@ function App() {
            }}
          >
            Run Hydra
+         </button>
+       </section>
+
+       <section className="output-card">
+         <div className="output-header">
+           <h2>Output</h2>
+
+           {isRunning && (
+             <button onClick={() => window.api.stopCommand()}>
+               Stop
+             </button>
+           )}
+
+           <button onClick={() => navigator.clipboard.writeText(output)}>
+             Copy
+           </button>
+         </div>
+
+         <pre>{output}</pre>
+       </section>
+     </>
+   )}
+
+   {activeModule === "cracking" && (
+     <>
+       <section className="target-card">
+         <label>Hash File Path</label>
+         <input
+           value={johnHashFile}
+           onChange={(e) => setJohnHashFile(e.target.value)}
+           placeholder="/home/kali/hashes.txt"
+         />
+       </section>
+
+       <section className="target-card">
+         <label>Wordlist (optional)</label>
+         <input
+           value={johnWordlist}
+           onChange={(e) => setJohnWordlist(e.target.value)}
+           placeholder="/usr/share/wordlists/rockyou.txt"
+         />
+       </section>
+
+       <section className="tool-grid">
+         <button
+           onClick={() => {
+             if (!johnHashFile) {
+               setOutput("Please enter a hash file path.");
+               return;
+             }
+
+             const cmd = `john --wordlist=${johnWordlist} ${johnHashFile}`;
+
+             setOutput(`Running: ${cmd}\n\n`);
+             setIsRunning(true);
+
+             window.api.runCommand(cmd);
+           }}
+         >
+           Run John
+         </button>
+
+         <button
+           onClick={() => {
+             if (!johnHashFile) {
+               setOutput("Please enter a hash file path.");
+               return;
+             }
+
+             const cmd = `john --show ${johnHashFile}`;
+
+             setOutput(`Running: ${cmd}\n\n`);
+             setIsRunning(true);
+
+             window.api.runCommand(cmd);
+           }}
+         >
+           Show Cracked Passwords
          </button>
        </section>
 

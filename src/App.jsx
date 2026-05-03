@@ -319,6 +319,73 @@ function App() {
      </>
    )}
 
+   {activeModule === "exploit" && (
+     <>
+       <section className="target-card">
+	 <label>Search Term or URL</label>
+	 <input
+	   value={target}
+	   onChange={(e) => setTarget(e.target.value)}
+	   placeholder="apache 2.4 or http://10.10.10.5"
+	 />
+        </section>
+
+        <section className="tool-grid">
+	   <button
+	     onClick={() => {
+	       if (!target) {
+		 setOutput("Please enter a search term.");
+		 return;
+	       }
+
+	     const cmd = `searchsploit ${target}`;
+	     setOutput(`Running: ${cmd}\n\n`);
+	     setIsRunning(true);
+
+	     window.api.runCommand(cmd);
+           }}
+          >
+           Search Exploit-DB
+         </button>
+
+         <button
+           onClick={() => {
+             if (!target) {
+               setOutput("Please enter a URL (http://target).");
+               return;
+             }
+
+             const cmd = `nuclei -u ${target}`;
+             setOutput(`Running: ${cmd}\n\n`);
+             setIsRunning(true);
+
+             window.api.runCommand(cmd);
+           }}
+          >
+           Run Nuclei Scan
+         </button>
+       </section>
+
+       <section className="output-card">
+         <div className="output-header">
+           <h2>Output</h2>
+
+           {isRunning && (
+             <button onClick={() => window.api.stopCommand()}>
+               Stop
+             </button>
+           )}
+
+           <button onClick={() => navigator.clipboard.writeText(output)}>
+             Copy
+           </button>
+         </div>
+
+         <pre>{output}</pre>
+       </section>
+     </>
+   )}
+
    </div>
   );
 }
